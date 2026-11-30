@@ -46,7 +46,7 @@ Query Parameter
 
 Pydantic
 
-- Pydantic uses for type & data validation as python strict validation by default. Here we use two things in "Pydantic",
+- Pydantic uses for type & data validation as python doesn't have strict validation by default. Here we use two things in "Pydantic",
 
 1. Type validation
 
