@@ -150,4 +150,19 @@ Ans: Yes, with the given constraints this is possible using RBAC on top of a nor
 
 These labels are stored with the chunks in the vector database. When a user logs in, we take their role from the database, for example a normal user can see only public chunks, while admin or HR can see both public and private. At query time we search only inside the chunks allowed for that role, then send only those retrieved parts to an online LLM like OpenAI, Gemini, or Claude, so the model never gets private data for unauthorized users. 
 
+
+Q. What is harness engineering in AI?
+
+Ans: An AI model on its own is great at generating text, but it makes mistakes and forgets things on long tasks. 
+Harness engineering is everything we build around the AI to make it reliable—giving it safe tools to use, rules to follow, and automated tests so it can catch and fix its own mistakes before a human sees the result.
 That also helps against prompt injection, because private text is never in the prompt. Presidio and regex are not perfect, so if we are unsure we treat the chunk as private, and later we can improve with real file permissions if available but for mixed documents with no time to split, this classification plus RBAC pre-filtering is the practical approach.
+
+
+Q. How you design agentic AI app / system?
+
+Ans: I design around five principles:
+1. Decomposition: Split the problem into clear sub-tasks and tool boundaries.
+2. Workflow Design: Start simple with a single-agent loop or deterministic routing before adding multi-agent complexity.
+3. Context Engineering: Feed each step only the exact state, memory, and tool schemas it needs.
+4. Model Selection: Match model size and reasoning strength to each step to balance cost and latency.
+5. Guardrails & Evals: Add human approvals for risky actions, tracing, and step-level evals.
