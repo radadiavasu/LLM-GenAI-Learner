@@ -653,6 +653,7 @@ Document(
 4. ChromaDB - Widely used as provides 100% local developeent & easy python setup for loading all embeddings in local db for quick RAG development locally.
 5. Qdrant - Open-source and built in rust, known for high speed, low memory use and strong metadata filtering.
 6. Milvus - Open-source powerhouse built for massive, enterprise-scale datasets (billions of vectors); comes with a managed cloud version called Zilliz.
+7. PgVector - Open-source and PostgreSQL extension for store, index and search embeddings directly into PostgreSQL DB rather than separate vector databases. (features are doesn't require separate vector DB, very familira with SQL and joins and give flexibility to swap indexes technique like HNSW to IVF or any other very easily.)
 
 ---
 
