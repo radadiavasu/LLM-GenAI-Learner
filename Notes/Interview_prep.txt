@@ -166,3 +166,8 @@ Ans: I design around five principles:
 3. Context Engineering: Feed each step only the exact state, memory, and tool schemas it needs.
 4. Model Selection: Match model size and reasoning strength to each step to balance cost and latency.
 5. Guardrails & Evals: Add human approvals for risky actions, tracing, and step-level evals.
+
+
+Q. What is Harness in AI?
+
+Ans: Practically, I implement a harness as a control loop around the LLM. I expose strict, typed functions as tools instead of raw access, inject project rules dynamically so the context stays clean, run any code execution inside isolated Docker sandboxes, and put automated validators inside the loop so the model has to fix its own errors before returning an answer.
