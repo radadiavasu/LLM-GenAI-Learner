@@ -3,6 +3,10 @@ Q. Why do we convert models to ONNX and TensorRT?
 Ans: PyTorch carries heavy Python runtime overhead because Python orchestrates every layer step-by-step. By converting to ONNX, we save the model as a static blueprint and run it using ONNX Runtime (written in C++). This removes the Python bottleneck, shrinks the deployment size, and lets the C++ engine optimize the entire graph at once and TensorRT goes one step further by compiling that graph directly into custom machine code for a specific NVIDIA GPU. 
 
 
+Q. What is kernel, stride and padding?
+
+Ans: A kernel is a tiny window, usually 3×3, that slides over an image to spot patterns like edges. Stride is how many steps it moves each time—1 moves slowly and keeps detail, while 2 jumps ahead and makes the output smaller. Padding adds a thin border of zeros around the image so the edges don't get skipped or shrink away.
+
 Q. What is precision, recall & F1 score?
 
 Ans: True positives out of actual positives which is precision, and model's predicted true positives out of false positives which is recall and balance of precision and recall both is F1 score.
@@ -46,7 +50,7 @@ Ans: Both are ensemble techniques (combine models for better accuracy).
 
 Q. If your dataset is very small, what are some strategies you can use to still train an effective model?
 
-Ans: As per my experience I achieve the best accuracy by data augmentation where I have limited data for accident vehicles, so firstly I apply pure data augmentation technique to extend my 2K dataset to 7K with flipping, rotating and even extract accident vehicles from other images after removing their background I put only accident vehicles image to get ample quantities of data and now my current model is much capable to detect even a scratch.
+Ans: As per my experience I achieve the best accuracy by data augmentation where I have limited data for accident vehicles, so firstly I apply pure data augmentation technique to extend my 2K dataset to 7K with flipping, rotating and even extract accident vehicles from other images after removing their background I put only accident vehicles image to get ample quantities of data and now my current model is much capable to detect even a dents.
 
 
 Q. Explain regularization techniques (L1, L2, Dropout, Early Stopping). When would you prefer one over another?
