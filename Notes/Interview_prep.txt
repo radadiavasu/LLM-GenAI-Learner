@@ -5,7 +5,7 @@ Ans: PyTorch carries heavy Python runtime overhead because Python orchestrates e
 
 Q. What is kernel, stride and padding?
 
-Ans: A kernel is a tiny window, usually 3×3, that slides over an image to spot patterns like edges. Stride is how many steps it moves each time—1 moves slowly and keeps detail, while 2 jumps ahead and makes the output smaller. Padding adds a thin border of zeros around the image so the edges don't get skipped or shrink away.
+Ans: A kernel is a tiny window, usually 3×3, that slides over an image to spot patterns like edges and textures. Stride means how many pixels the kernel jumps at each step. A stride of 1 keeps full detail; a stride of 2 halves height and width, acting like learned downsampling. Padding adds a thin border of zeros around the image so the edges don't get skipped or shrink away.
 
 
 Q. What is precision, recall & F1 score?
