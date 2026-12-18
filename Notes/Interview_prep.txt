@@ -15,6 +15,11 @@ true positives out of all actual positives (true positives plus false negatives)
 and the harmonic balance of both precision and recall is the F1 score.
 
 
+Q. what is .compile() and .fit()?
+
+Ans: In Keras / TensorFlow, .compile() configures how a model learns (loss, optimizer, metrics, execution flags), and .fit() actually trains the model on your data like (x_train, y_train, batch_size, epochs).
+
+
 Q. What’s the difference between underfitting and overfitting? How would you detect and handle each in practice?
 
 Ans: Both are ML concepts where underfitting is the model error where your training and validation accuracy is very low because of the very simple complexities, limited data, high bias, not getting enough epochs etc. So improving those areas prevents to underfitting the model, now overfitting is also the common problem CNN related tasks where model perform well on training data but not testing data this caused by very relatable problems like not enough data (if not possible then increase by augmentation), poor optimization techniques, increase training time and regularization so by improving those areas we eventually overcome this problem.
