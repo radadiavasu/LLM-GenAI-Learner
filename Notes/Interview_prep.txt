@@ -3,6 +3,11 @@ Q. Why do we convert models to ONNX and TensorRT?
 Ans: PyTorch carries heavy Python runtime overhead because Python orchestrates every layer step-by-step. By converting to ONNX, we save the model as a static blueprint and run it using ONNX Runtime (written in C++). This removes the Python bottleneck, shrinks the deployment size, and lets the C++ engine optimize the entire graph at once and TensorRT goes one step further by compiling that graph directly into custom machine code for a specific NVIDIA GPU. 
 
 
+Q. What is Pytorch, TensorFlow and Keras and where to use?
+
+Ans: PyTorch, TensorFlow, and Keras are the core Python tools used to build, train, and deploy deep learning models, with PyTorch leading in research and custom models architectures and work with LLMs and Gen AI as most open-source AI models (e.g. Hugging Face) are built PyTorch-first, TensorFlow excelling in large-scale production like Edge AI or browsers like TensorFlow.js for running models in Android/IOS, and Keras serving as the easiest high-level API for rapid prototyping.
+
+
 Q. What is kernel, stride and padding?
 
 Ans: A kernel is a tiny window, usually 3×3, that slides over an image to spot patterns like edges and textures. Stride means how many pixels the kernel jumps at each step. A stride of 1 keeps full detail; a stride of 2 halves height and width, acting like learned downsampling. Padding adds a thin border of zeros around the image so the edges don't get skipped or shrink away.
