@@ -127,8 +127,9 @@ So the real world example is chatgpt, gemini, anthropic etc.. Just like we attac
 
 Q. Suppose your RAG-based Q&A app is returning irrelevant answers. What could be the reasons and fixes?
 
-Ans: This problem might occur with several reasons like in-proper chunking (if we not maintain 80/20 ratio between chunk size & overlap), parsing outputs, old embedding model & latest LLM might hallucinate and lastly I would say temperature also plays a huge role for creativity & logical answers, so in-appropriate temperature also raise irrelevant answers, same as chunking plays crucial role for semantic search sometimes may give grammatical error part as a answer if not doing properly.
-
+Ans: The issue usually comes from either the Retrieval or Generation side.
+On the Retrieval side, poor parsing or bad chunking can cut off context, so I’d tune the chunk size with a 10–20% overlap (or use semantic chunking) and check if the embedding model fits the domain. To handle vague user queries, I’d use query rewriting before searching. Then, I’d switch to hybrid search (vector + BM25) to capture both semantic meaning and exact keywords, followed by a re-ranker to keep the most relevant chunks on top.
+On the Generation side, if the right chunks are retrieved but the answer is still wrong, I’d tighten prompt guardrails to block the LLM's outside knowledge and force it to answer strictly from the retrieved docs. Finally, I’d lower the temperature to 0.0–0.2 so the output stays grounded and deterministic.
 
 Q. What is chunking in RAG? How does chunk size affect retrieval quality?
 
