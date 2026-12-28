@@ -179,6 +179,57 @@ use Semantic-Based splitting instead of cutting text blindly every 500 character
 3. When high precision and context are both critical, I use Parent-Document Retrieval—indexing small child chunks for sharp vector search, while passing the larger parent chunk to the LLM for generation.
 
 
+Q. How do you choose an embedding model, and what happens if you need to change it later?
+
+Ans: I check benchmarks like MTEB for my specific domain, language, and context length, while balancing dimension size against memory/latency costs. 
+The biggest catch is that embedding spaces are incompatible—if I switch embedding models, I must re-embed and re-index the entire knowledge base, so I design my ingestion pipeline to be easily re-runnable.
+
+
+Q. How do vector databases search fast at scale?
+
+Ans: It uses ANN (Approximate Nearest Neighbour) indexes instead of comparing query against every single vector one-by-one.
+
+We have these  components to do this. (remember G, C, Q)
+
+1. Graph - HNSW (Hierarchical Navigable Small World):  Builds a multi-layer proximity graph. Top layers have long edges (fast skips); bottom layers have short edges (precise steps). Start at the top layer, greedily hop toward the query, and drop down layer by layer until reaching the nearest neighbors.
+2. Cluster - IVF (Inverted File Index): Used k-means clustering to form vectors into buckets with centroids then compare query against centriod first then serach only into nearest buckets.
+3. Quantize - PQ (Product Quantization): Compresses high-precision float32 vectors into compact integer codes (shrinking RAM usage by 4x–32x). Computes fast approximate distances using small lookup tables in RAM, then re-ranks the top candidates using full vectors.
+I start with HNSW as default because it gives the best accuracy and latency when index fits in RAM, if dataset grows hundreds of millions  in vector and tight memory constraint go for IVF or choose PQ to compress the vectors and re-rank the top-k results.
+
+
+Q. Can we choose specific for any vector DB?
+
+Ans: Yes but ideally pinecone and chroma DB have come with default HNSW index we can't change but Qudrant, FAISS, Weaviate, Milvus or PostgreSQL (pgvector) provide flexibility to choose anyone.
+
+
+Q. When do you use metadata filtering vs. semantic search?
+
+Ans: Whenever a query has hard constraints—like dates, product versions, user permissions (RBAC), or document categories—I apply metadata pre-filtering before vector search. 
+Vector similarity is bad at exact constraints (like 'after 2024'), so filtering first narrows the search space, boosts accuracy, and enforces data security.
+
+
+Q. How do you build trust in answers and make them verifiable for users?
+
+Ans: I enforce inline citations in the system prompt. I pass chunk IDs or source metadata alongside each retrieved passage and instruct the LLM to attach [Source X] tags to every factual claim, allowing the UI to link directly back to the exact document snippet.
+
+
+Q. How do you handle conversational follow-ups in a multi-turn RAG chatbot (e.g., user asks "What is its pricing?" after asking about a product)?
+
+Ans: I solve this by pairing memory management with a History-Aware Query Rewriter:
+
+• Short-Term Memory: I keep a sliding window of the last N messages (or a rolling summary) stored with a 24-hour TTL—using something like Redis (RedisSaver/RedisStore) in production—so active sessions stay fast and bounded.
+• Query Rewriting: Before hitting the retriever, an LLM uses that short-term memory to rewrite the follow-up into a standalone query ('What is the pricing for Product X?').
+• Long-Term Memory: For cross-session context (like user preferences or past issues), I persist extracted facts in a durable store like Postgres (PostgresStore) and inject relevant user context when needed.
+
+
+Q. How do you evaluate a RAG system end-to-end (the RAG Triad)?
+
+Ans: I evaluate the in two phases using LLM-as-a-Judge (RAGAS, LangFuse) on a golden dataset.
+
+1. Retrieval Stage: In this stage I evaluate with context precision (did retrieved chunks are accurate?) and context recall (how much accurate chunks I retrieved?)
+2. Generation Stage: In this stage I evaluate with groundness/faithfullness (Is the claimed is supported by retrieved chunks means no hallucination?) and answer relevance (Did the final response actually answer the user's question?).
+
+
 Q. How would you handle hallucinations in LLM responses?
 
 Ans: That's a common problem while dealing with LLM's, so generally I can overcome this problem with set up proper prompt template so LLM knows what to give so it solves around 80% of the problem, now there are also other ways there I can make improvement like chunk size and chunk overlap for proper & meaningful context, use latest embeddings model useful for semantic searching, proper parsers for retrieve only answers also maintain temperature value for creative & unique responses. So in-short I focus on "Indexing" part for prevent any hallucinations.
