@@ -240,9 +240,9 @@ Q. How would you secure a GenAI application that deals with private company docu
 Ans: As per my knowledge I can set-up LLM model locally then we have 100% security over our all kinds of confidential documents you can give as much as you can because our model is running locally so we have the greater advantage over API where they might stole our documents for further training but running locally we only have access to our LLM so it's totally secure but running LLM locally requires solid hardware structure like mostly use GPU's for fast and efficient responses.
 
 
-Q. If latency is too high in your LLM app, what are some ways to optimize it?
+Q. Your RAG pipeline is accurate, but latency and API costs are too high. How do you optimize it?
 
-Ans: Use a smaller model or offline models or quantized model so it use less memory. Also reduced chunk size, at retrieval level used top_k = 3 small chunk size if text is huge, also run model locally means offline mode and keep model and database on same server to reduce network delay, also we can use cashing responses for same queries.
+Ans: First, I add Semantic Caching (e.g., Redis) so repeated or similar queries return cached answers immediately without hitting the LLM. Second, I use model routing—sending simple lookups to a smaller, faster model and reserving large models for complex reasoning. Third, I trim retrieved context (fewer, better re-ranked chunks) to cut input token costs and time-to-first-token.
 
 
 Q. Difference between MySQL and PostgreSQL?
