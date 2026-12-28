@@ -131,9 +131,52 @@ Ans: The issue usually comes from either the Retrieval or Generation side.
 On the Retrieval side, poor parsing or bad chunking can cut off context, so I’d tune the chunk size with a 10–20% overlap (or use semantic chunking) and check if the embedding model fits the domain. To handle vague user queries, I’d use query rewriting before searching. Then, I’d switch to hybrid search (vector + BM25) to capture both semantic meaning and exact keywords, followed by a re-ranker to keep the most relevant chunks on top.
 On the Generation side, if the right chunks are retrieved but the answer is still wrong, I’d tighten prompt guardrails to block the LLM's outside knowledge and force it to answer strictly from the retrieved docs. Finally, I’d lower the temperature to 0.0–0.2 so the output stays grounded and deterministic.
 
+
+Q. How do you actually know if the failure is on the Retrieval side or the Generation side?
+
+Ans: I’d inspect the retrieved chunks for a sample of failing queries and track metrics using a framework like RAGAS. 
+If the correct answer isn't in the top-K chunks, it’s a Retrieval problem (measured by Context Recall and Precision). 
+If the right chunks are present in the context window, but the LLM still hallucinates or misses the point, it’s a Generation problem (measured by Faithfulness and Answer Relevance).
+
+
+Q. Why not just use a re-ranker for the initial search instead of a vector database + re-ranker?
+
+Ans: Vector search uses bi-encoders, which pre-compute document embeddings so you can search millions of chunks in milliseconds. 
+Cross-encoder re-rankers process the query and document together—they are much more accurate, but way too slow and expensive to run across the entire database. 
+So I use vector/hybrid search to quickly narrow down to the top 20–50 candidates, and then re-rank just those down to the top 3–5.
+
+
+Q. How does Hybrid Search combine scores from Vector search and BM25?
+
+Ans: Since vector similarity (usually 0 to 1) and BM25 keyword scores (unbounded) are on different scales, we use Reciprocal Rank Fusion (RRF). 
+RRF ignores raw scores and instead merges results based on each document's rank position in both lists, giving a balanced boost to chunks that rank high in either or both.
+
+
+Q. What if you pass too many chunks to the LLM just to be safe doesn't modern long-context solve retrieval issues?
+
+Ans: Dumping too many chunks hurts accuracy because of the "Lost in the middle" problem, because LLM's tend to pay more attention and end of the prompt while ignoring details in the middle.
+More noise also increases hallucination risk, latency and token cost. So keep top-K tight and re-ranked works much better.
+
+
+Q. What happens when a user's query genuinely isn't in your knowledge base, how do you handle it cleanly?
+
+Ans: I handle in two ways,
+1. I set similarity threshold score on retrieval side and keep checking if the score is lower than threshold skip LLM call entirely and send fallback message.
+2. I instruct the LLM to explicitly say "I don't have enough information to answer this" rather than guessing.
+
+
 Q. What is chunking in RAG? How does chunk size affect retrieval quality?
 
-Ans: Chunking is a very important part for semantic search while building RAG based apps, so basically chunking decides how much relevant content take and retrieve to the LLM means higher number gives longer results. chunking handle with 2 params 1. chunk size which is how much content it can carry and chunk overlap is how much relevant part we can get. Ideally we maintain 80/20 ratio for both, so if chunk size is not proper then we might get garbage if too high or we lose the semantic meaning if too low. So it affects the retrieval quality in a way like long context answers gives accurate answers with full glossaries which gives clear perception about any topic, now short context for getting quick answers.
+Ans: Chunking is a very important part for semantic search while building RAG based apps, so basically chunking decides how much relevant content take and retrieve to the LLM means higher number gives longer results. chunking handle with 2 params 1. chunk size which is how much content it can carry and chunk overlap is how much relevant part we can get. Ideally we maintain 10-20% overlap, so if chunk size is not proper then we might get garbage if too high or we lose the semantic meaning if too low. So it affects the retrieval quality in a way like long context answers gives accurate answers with full glossaries which gives clear perception about any topic, now short context for getting quick answers.
+
+
+Q. How do you decide on the right chunking strategy and chunk size?
+
+Ans: It depends on the document structure and embedding model limits. I start with
+1. For Un-structured docs I use recursive text splitting (e.g., 500–1,000 tokens with a 10–20% overlap) so sentences aren't cut mid-thought or 
+use Semantic-Based splitting instead of cutting text blindly every 500 characters or tokens, it uses an embedding model to calculate the semantic similarity between consecutive sentences. It only creates a split when the topic or meaning significantly shifts.
+2. For Structured docs like markdown, code or legal docs split by headers or logical sections.
+3. When high precision and context are both critical, I use Parent-Document Retrieval—indexing small child chunks for sharp vector search, while passing the larger parent chunk to the LLM for generation.
 
 
 Q. How would you handle hallucinations in LLM responses?
@@ -148,7 +191,7 @@ Ans: As per my knowledge I can set-up LLM model locally then we have 100% securi
 
 Q. If latency is too high in your LLM app, what are some ways to optimize it?
 
-Ans: Use a smaller model or offline models or  quantized model so it use less memory. Also reduced chunk size, at retrieval level used top_k = 3 small chunk size if text is huge, also run model locally means offline mode and keep model and database on same server to reduce network delay, also we can use cashing responses for same queries.
+Ans: Use a smaller model or offline models or quantized model so it use less memory. Also reduced chunk size, at retrieval level used top_k = 3 small chunk size if text is huge, also run model locally means offline mode and keep model and database on same server to reduce network delay, also we can use cashing responses for same queries.
 
 
 Q. Difference between MySQL and PostgreSQL?
@@ -168,6 +211,11 @@ Ans: Yes, with the given constraints this is possible using RBAC on top of a nor
 
 These labels are stored with the chunks in the vector database. When a user logs in, we take their role from the database, for example a normal user can see only public chunks, while admin or HR can see both public and private. At query time we search only inside the chunks allowed for that role, then send only those retrieved parts to an online LLM like OpenAI, Gemini, or Claude, so the model never gets private data for unauthorized users. 
 
+
+Q. What is Fan-in and Fan-out in agents?
+
+Ans: Fan-out is a manager/lead agent which can break the broad user query into sub-tasks and send them in parallel to worker agents.
+Fan-in is a synthesizer (summarizer) agent collects all worker outputs, resolves conflicts, and writes one clean response.
 
 Q. What is harness engineering in AI?
 
