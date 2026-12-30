@@ -253,7 +253,7 @@ So the real world example is chatgpt, gemini, anthropic etc.. Just like we attac
 
 **Answer**
 
-Chunking is a very important part for semantic search while building RAG based apps, so basically chunking decides how much relevant content take and retrieve to the LLM means higher number gives longer results. chunking handle with 2 params 1. chunk size which is how much content it can carry and chunk overlap is how much relevant part we can get. Ideally we maintain 10-20% overlap, so if chunk size is not proper then we might get garbage if too high or we lose the semantic meaning if too low. So it affects the retrieval quality in a way like long context answers gives accurate answers with full glossaries which gives clear perception about any topic, now short context for getting quick answers.
+Chunking in RAG means cutting big files into small, easy-to-search pieces so an AI can find the right facts faster and fit them inside its reading (context window) limit, for fixed sized ideally chunk overlap would be 10-20% of the chunk size and if too low then we lose the context grip if too high then we get additional garbage information.
 
 </details>
 
